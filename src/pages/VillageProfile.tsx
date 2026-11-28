@@ -13,7 +13,7 @@ export function VillageProfile() {
   const village = villages.find((item) => item.slug === slug);
 
   useSeo({
-    title: village ? `${village.name} — village profile` : 'Village profile',
+    title: village ? `${village.name} — village profile` : 'Page not found',
     description: village ? l(village.short) : undefined,
     jsonLd: village ? {
       '@type': 'Place', name: village.name, description: l(village.short),
@@ -23,7 +23,9 @@ export function VillageProfile() {
 
   if (!village) return <NotFound />;
 
-  const gallery = village.gallery.map((id) => photos.find((photo) => photo.id === id)).filter((photo) => Boolean(photo));
+  const gallery = village.gallery
+    .map((name) => photos.find((photo) => photo.src === `/photos/${name}.jpg`))
+    .filter((photo): photo is (typeof photos)[number] => Boolean(photo));
 
   return (
     <>

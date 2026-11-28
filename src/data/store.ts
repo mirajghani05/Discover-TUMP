@@ -72,6 +72,14 @@ export function resetDb() {
   commit(seedDb());
 }
 
+export function hydrateDb(next: Partial<Db>) {
+  commit({ ...state, ...next });
+}
+
+export function clearSubmissions() {
+  commit({ ...state, submissions: [] });
+}
+
 export function upsert<K extends Resource>(resource: K, item: Db[K][number]) {
   const collection = state[resource] as Array<{ id: string }>;
   const exists = collection.some((entry) => entry.id === item.id);

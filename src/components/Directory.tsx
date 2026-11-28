@@ -42,7 +42,7 @@ export function Directory({ directory, eyebrow, title, subtitle, categories, emp
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <label className="relative min-w-[240px] flex-1">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-forest-800/45 dark:text-sand-200/50" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} className="input pl-11" placeholder={`Search ${directory === 'health' ? 'health facilities' : directory === 'education' ? 'institutions' : 'businesses'}…`} />
+            <input aria-label="Search directory records" value={query} onChange={(event) => setQuery(event.target.value)} className="input pl-11" placeholder={`Search ${directory === 'health' ? 'health facilities' : directory === 'education' ? 'institutions' : 'businesses'}…`} />
           </label>
           <a href={officialUrl} target="_blank" rel="noreferrer" className="btn-secondary text-xs">Official portal <ExternalLink size={14} /></a>
         </div>

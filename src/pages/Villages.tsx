@@ -50,7 +50,7 @@ export function Villages() {
         <div className="mb-8 flex flex-wrap items-center gap-3">
           <label className="relative min-w-[240px] flex-1">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-forest-800/45 dark:text-sand-200/50" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search village names or local names…" className="input pl-11" />
+            <input aria-label="Search villages" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search village names or local names…" className="input pl-11" />
           </label>
           <label className="flex items-center gap-2 text-xs font-bold text-forest-800/70 dark:text-sand-200/70">
             <SlidersHorizontal size={15} /> Sort

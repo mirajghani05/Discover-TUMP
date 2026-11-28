@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { loadRemoteDb } from '@/lib/api';
 import { I18nProvider } from '@/lib/i18n';
 import { AuthProvider } from '@/lib/auth';
 import { Layout } from '@/components/Layout';
@@ -56,6 +57,10 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useEffect(() => {
+    void loadRemoteDb();
+  }, []);
+
   return (
     <I18nProvider>
       <AuthProvider>

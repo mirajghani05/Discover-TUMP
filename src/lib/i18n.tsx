@@ -71,8 +71,12 @@ type I18nValue = {
 const I18nContext = createContext<I18nValue | null>(null);
 
 function initialLang(): Lang {
-  const saved = localStorage.getItem('discover-tump-lang');
-  return saved === 'ur' || saved === 'bal' || saved === 'en' ? saved : 'en';
+  try {
+    const saved = localStorage.getItem('discover-tump-lang');
+    return saved === 'ur' || saved === 'bal' || saved === 'en' ? saved : 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -81,7 +85,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
-    localStorage.setItem('discover-tump-lang', lang);
+    try { localStorage.setItem('discover-tump-lang', lang); } catch { /* storage unavailable */ }
   }, [lang]);
 
   const value = useMemo<I18nValue>(() => ({

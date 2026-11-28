@@ -16,10 +16,13 @@ const ROLES = ['super-admin', 'editor', 'community-contributor'];
 
 const PORT = Number(process.env.PORT || 4000);
 const ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('[auth] JWT_SECRET must be set in production');
+}
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(48).toString('hex');
 let useMongo = Boolean(process.env.MONGODB_URI);
 
-if (!process.env.JWT_SECRET) console.warn('[auth] JWT_SECRET is not set — using a temporary in-memory secret. Tokens will expire on restart.');
+if (!process.env.JWT_SECRET) console.warn('[auth] JWT_SECRET is not set — using a temporary development secret. Tokens will expire on restart.');
 if (!useMongo) console.warn('[data] MONGODB_URI is not set — using in-memory storage seeded from server/seed-data.json.');
 
 const app = express();
@@ -119,17 +122,21 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
   return res.json({ token, email: account.email, role: account.role });
 });
 
-app.get('/api/:resource', async (req, res, next) => {
-  if (!RESOURCES.includes(req.params.resource)) return res.status(404).json({ message: 'Unknown collection' });
-  try { res.json(await list(req.params.resource)); } catch (error) { next(error); }
-});
-
 function skipPublicSubmissions(req, _res, next) {
   if (req.params.resource === 'submissions') return next('route');
   next();
 }
 
-app.post('/api/:resource', writeLimiter, skipPublicSubmissions, authenticate(['super-admin', 'editor']), async (req, res, next) => {
+app.get('/api/:resource', skipPublicSubmissions, async (req, res, next) => {
+  if (!RESOURCES.includes(req.params.resource)) return res.status(404).json({ message: 'Unknown collection' });
+  try { res.json(await list(req.params.resource)); } catch (error) { next(error); }
+});
+
+app.get('/api/submissions', authenticate(ROLES), async (_req, res, next) => {
+  try { res.json(await list('submissions')); } catch (error) { next(error); }
+});
+
+app.post('/api/:resource', skipPublicSubmissions, writeLimiter, authenticate(['super-admin', 'editor']), async (req, res, next) => {
   const { resource } = req.params;
   if (!RESOURCES.includes(resource) || resource === 'submissions') return res.status(404).json({ message: 'Unknown collection' });
   if (!isRecord(req.body) || !validId(req.body.id)) return res.status(400).json({ message: 'A record with a valid string id is required' });
@@ -164,7 +171,7 @@ app.post('/api/submissions', writeLimiter, async (req, res, next) => {
   catch (error) { next(error); }
 });
 
-app.patch('/api/submissions/:id', writeLimiter, authenticate(['super-admin', 'editor']), async (req, res, next) => {
+app.patch('/api/submissions/:id', writeLimiter, authenticate(ROLES), async (req, res, next) => {
   const { id } = req.params;
   const status = req.body?.status;
   if (!validId(id) || !['pending', 'approved', 'rejected'].includes(status)) return res.status(400).json({ message: 'Invalid submission update' });
@@ -177,6 +184,9 @@ app.patch('/api/submissions/:id', writeLimiter, authenticate(['super-admin', 'ed
 });
 
 app.use((error, _req, res, _next) => {
+  if (error?.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON body' });
+  }
   console.error(error);
   res.status(500).json({ message: 'Internal server error' });
 });
@@ -193,7 +203,14 @@ async function start() {
       useMongo = false;
     }
   }
-  app.listen(PORT, () => console.log(`[api] Discover Tump API listening on http://localhost:${PORT} (CORS: ${ORIGIN})`));
+  const server = app.listen(PORT, () => console.log(`[api] Discover Tump API listening on http://localhost:${PORT} (CORS: ${ORIGIN})`));
+  server.on('error', (error) => {
+    console.error('[api] Failed to listen:', error);
+    process.exit(1);
+  });
 }
 
-start();
+start().catch((error) => {
+  console.error('[api] Startup failed:', error);
+  process.exit(1);
+});

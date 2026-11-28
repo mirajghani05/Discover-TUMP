@@ -45,7 +45,7 @@ export function ArticlePage() {
   const article = articles.find((item) => item.slug === slug);
 
   useSeo({
-    title: article ? l(article.title) : 'Article',
+    title: article ? l(article.title) : 'Page not found',
     description: article ? l(article.summary) : undefined,
     jsonLd: article ? { '@type': 'NewsArticle', headline: l(article.title), datePublished: article.date, author: article.author } : undefined,
   });

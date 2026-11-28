@@ -1,5 +1,5 @@
 import type { Db, Resource } from '@/data/store';
-import { addSubmission, getDb, removeItem, setSubmissionStatus, upsert } from '@/data/store';
+import { addSubmission, getDb, hydrateDb, removeItem, setSubmissionStatus, upsert } from '@/data/store';
 import type { Submission } from '@/types';
 
 export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '');
@@ -24,6 +24,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.json() as Promise<T>;
 }
+
+const publicResources: Resource[] = [
+  'villages', 'listings', 'articles', 'photos', 'mapPoints', 'stats', 'culture', 'timeline',
+];
 
 export const api = {
   async list<K extends Resource>(resource: K): Promise<Db[K]> {
@@ -58,3 +62,22 @@ export const api = {
     setSubmissionStatus(id, status);
   },
 };
+
+export async function loadRemoteDb(): Promise<void> {
+  if (!isRemote) return;
+  try {
+    const entries = await Promise.all(publicResources.map(async (resource) => [resource, await api.list(resource)] as const));
+    hydrateDb(Object.fromEntries(entries) as Partial<Db>);
+  } catch (error) {
+    console.warn('[api] Could not load remote records; keeping local data.', error);
+  }
+}
+
+export async function loadRemoteSubmissions(): Promise<void> {
+  if (!isRemote || !token()) return;
+  try {
+    hydrateDb({ submissions: await api.list('submissions') });
+  } catch (error) {
+    console.warn('[api] Could not load submissions for review.', error);
+  }
+}

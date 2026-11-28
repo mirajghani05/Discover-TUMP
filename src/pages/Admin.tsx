@@ -216,8 +216,13 @@ export function Admin() {
   const db = useDb();
   const [tab, setTab] = useState<Tab>('overview');
   const { t } = useI18n();
+  const userKey = auth.user ? `${auth.user.email}:${auth.user.role}:${Boolean(auth.user.demo)}` : '';
 
   useSeo({ title: 'Administrator dashboard', description: 'Secure content and community submission management for Discover Tump.' });
+
+  useEffect(() => {
+    setTab('overview');
+  }, [userKey]);
 
   const counts = useMemo(() => ({
     villages: db.villages.length, listings: db.listings.length, articles: db.articles.length,
@@ -262,7 +267,7 @@ export function Admin() {
               </div>
             )}
             {tab === 'submissions' && <><h2 className="section-title mb-6">Community submissions</h2><SubmissionReview /></>}
-            {active && <ResourceManager resource={active.id} label={active.label} description={active.description} />}
+            {canManage && active && <ResourceManager resource={active.id} label={active.label} description={active.description} />}
           </div>
         </div>
       </section>

@@ -56,7 +56,7 @@ export function MapView({ height = 'h-[480px]' }: { height?: string }) {
         </div>
         <label className="relative min-w-[220px] flex-1 sm:max-w-xs">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-forest-800/50 dark:text-sand-200/50" />
-          <input className="input py-2 pl-9 text-xs" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('hero.search')} />
+          <input aria-label={t('hero.search')} className="input py-2 pl-9 text-xs" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('hero.search')} />
         </label>
       </div>
 

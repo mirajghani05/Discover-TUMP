@@ -63,11 +63,13 @@ export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [menu, setMenu] = useState(false);
   const [discoverOpen, setDiscoverOpen] = useState(false);
-  const [dark, setDark] = useState(() => localStorage.getItem('discover-tump-theme') === 'dark');
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem('discover-tump-theme') === 'dark'; } catch { return false; }
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('discover-tump-theme', dark ? 'dark' : 'light');
+    try { localStorage.setItem('discover-tump-theme', dark ? 'dark' : 'light'); } catch { /* storage unavailable */ }
   }, [dark]);
 
   useEffect(() => {

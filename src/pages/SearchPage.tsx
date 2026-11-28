@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import { useDb } from '@/data/store';
@@ -29,6 +29,10 @@ export function SearchPage() {
   const initial = params.get('q') ?? '';
   const [value, setValue] = useState(initial);
   const db = useDb();
+
+  useEffect(() => {
+    setValue(initial);
+  }, [initial]);
   const { l } = useI18n();
 
   useSeo({ title: 'Search Discover Tump', description: 'Search villages, schools, health facilities, businesses, articles, heritage, cultural content and government services.' });
@@ -71,7 +75,7 @@ export function SearchPage() {
     <>
       <PageHero eyebrow="Global search" title="Search the portal" subtitle="One search across villages, institutions, articles, heritage, cultural notes, photographs and official services.">
         <form onSubmit={submit} className="flex max-w-2xl flex-col gap-3 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur sm:flex-row">
-          <label className="relative flex-1"><Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-sand-200/70" /><input value={value} onChange={(event) => setValue(event.target.value)} className="w-full rounded-xl bg-transparent py-3 pl-11 pr-4 text-sm text-white placeholder:text-sand-200/55 focus:outline-none" placeholder="Try “Balicha”, “Qalat”, “census”, “school”…" /></label>
+          <label className="relative flex-1"><Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-sand-200/70" /><input aria-label="Search the portal" value={value} onChange={(event) => setValue(event.target.value)} className="w-full rounded-xl bg-transparent py-3 pl-11 pr-4 text-sm text-white placeholder:text-sand-200/55 focus:outline-none" placeholder="Try “Balicha”, “Qalat”, “census”, “school”…" /></label>
           <button type="submit" className="btn-primary">Search <ArrowRight size={15} /></button>
         </form>
       </PageHero>
