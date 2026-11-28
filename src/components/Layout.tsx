@@ -214,6 +214,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="border-t border-white/10">
           <div className="container-page flex flex-wrap items-center justify-between gap-4 py-6 text-xs text-sand-200/50">
             <span>© {new Date().getFullYear()} Discover Tump. Built for the communities of the Tump region.</span>
+            <span>Made with ❤️ by Miraj Ghani</span>
             <span className="flex items-center gap-3">
               <span>OpenStreetMap contributors · ODbL</span>
               <Instagram size={14} aria-hidden="true" />
