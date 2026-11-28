@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --page: #f8f5ee;
+  --ink: #12251f;
+}
+
+html.dark {
+  color-scheme: dark;
+  --page: #071610;
+  --ink: #e9f0eb;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[dir='rtl'] body,
+html[dir='rtl'] .font-display {
+  font-family: 'Noto Naskh Arabic', 'Plus Jakarta Sans', serif;
+}
+
+::selection {
+  background: #c9a227;
+  color: #071c17;
+}
+
+:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .surface {
+    @apply rounded-2xl border border-forest-900/10 bg-white/80 shadow-soft backdrop-blur dark:border-white/10 dark:bg-forest-900/60;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-300;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold leading-tight text-forest-900 dark:text-sand-100 sm:text-4xl;
+  }
+
+  .body-copy {
+    @apply text-[15px] leading-8 text-forest-800/80 dark:text-sand-200/75 sm:text-base;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-bold text-forest-950 shadow-lift transition hover:-translate-y-0.5 hover:bg-gold-400 focus-visible:outline-gold-400;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-sand-300 bg-white/10 px-6 py-3 text-sm font-bold text-forest-900 transition hover:-translate-y-0.5 hover:bg-white/25 dark:border-white/25 dark:text-sand-100;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-forest-900/10 bg-forest-50 px-3 py-1.5 text-xs font-semibold text-forest-700 dark:border-white/10 dark:bg-white/5 dark:text-sand-200;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-forest-900/15 bg-white px-4 py-3 text-sm text-forest-900 placeholder:text-forest-800/45 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20 dark:border-white/15 dark:bg-forest-950/60 dark:text-sand-100;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800/70 dark:text-sand-200/70;
+  }
+
+  .verification-note {
+    @apply flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-50/70 px-4 py-3 text-xs leading-6 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100;
+  }
+}
+
+.leaflet-container {
+  z-index: 0;
+  height: 100%;
+  width: 100%;
+  font-family: inherit;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  box-shadow: 0 18px 45px -18px rgba(7, 28, 23, 0.55);
+}
+
+.leaflet-popup-content {
+  margin: 16px 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.map-marker {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #0e2a22;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  color: #d6b347;
+  font-size: 13px;
+}
+
+.map-marker--heritage { background: #8c6943; }
+.map-marker--town { background: #0e2a22; }
+.map-marker--village { background: #467c65; }
+.map-marker--nature { background: #2a5e49; }
+.map-marker--education { background: #a6841e; }
+.map-marker--health { background: #a33a3a; }
+.map-marker--administration { background: #4c4c8c; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
